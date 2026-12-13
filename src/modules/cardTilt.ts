@@ -4,12 +4,30 @@ export function initCardTilt(): void {
   if (!supportsFineHover || prefersReducedMotion) return;
 
   const cards = document.querySelectorAll<HTMLElement>('.glass-card');
+  const scrollContainer = document.getElementById('snap-container');
+  const resetCallbacks: Array<() => void> = [];
 
   cards.forEach((card) => {
     let rect: DOMRect | null = null;
     let rafId = 0;
     let lastClientX = 0;
     let lastClientY = 0;
+
+    const resetTilt = () => {
+      if (!rect) return;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      rect = null;
+      card.style.transition =
+        'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease, border-color 0.35s ease';
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+      window.setTimeout(() => {
+        if (!rect) card.style.willChange = 'auto';
+      }, 460);
+    };
+    resetCallbacks.push(resetTilt);
 
     const applyTilt = () => {
       rafId = 0;
@@ -44,18 +62,14 @@ export function initCardTilt(): void {
       { passive: true }
     );
 
-    card.addEventListener('mouseleave', () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      rect = null;
-      card.style.transition =
-        'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease, border-color 0.35s ease';
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
-      window.setTimeout(() => {
-        if (!rect) card.style.willChange = 'auto';
-      }, 460);
-    });
+    card.addEventListener('mouseleave', resetTilt);
   });
+
+  scrollContainer?.addEventListener(
+    'scroll',
+    () => {
+      resetCallbacks.forEach((reset) => reset());
+    },
+    { passive: true }
+  );
 }

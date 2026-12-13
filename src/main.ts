@@ -7,12 +7,21 @@ import { initCardTilt } from './modules/cardTilt';
 import { initClock } from './modules/clock';
 import { initCursorEffect } from './modules/cursorEffect';
 import { initLanyard } from './modules/lanyard';
-import { initSkillsMarquee } from './modules/marquee';
+import { initSkillsGrid, initSkillsMarquee } from './modules/marquee';
 import { initMusicPlayer } from './modules/musicPlayer';
+import { initScrollNavigation } from './modules/scrollNavigation';
 import { initSpriteCanvas } from './modules/spriteCanvas';
 import { initTypewriter } from './modules/typewriter';
 
 function bootstrap(): void {
+  const overlayEl = document.getElementById('click-to-play');
+
+  initScrollNavigation({
+    container: document.getElementById('snap-container'),
+    progressBar: document.getElementById('scroll-progress'),
+    overlay: overlayEl
+  });
+
   initClock(document.getElementById('time'), document.getElementById('date'));
 
   initLanyard(
@@ -26,7 +35,7 @@ function bootstrap(): void {
 
   initMusicPlayer({
     audio: audioEl,
-    overlay: document.getElementById('click-to-play'),
+    overlay: overlayEl,
     songTitle: document.getElementById('song-title'),
     currentTime: document.getElementById('current-time'),
     duration: document.getElementById('duration'),
@@ -34,7 +43,13 @@ function bootstrap(): void {
     prevBtn: document.getElementById('prev-btn'),
     nextBtn: document.getElementById('next-btn'),
     progressBar: document.getElementById('progress-bar') as HTMLInputElement | null,
-    volumeSlider: document.getElementById('volume-slider') as HTMLInputElement | null
+    volumeSlider: document.getElementById('volume-slider') as HTMLInputElement | null,
+    trackCounter: document.getElementById('track-counter'),
+    playlistTotal: document.getElementById('playlist-total'),
+    playlistList: document.getElementById('playlist-list'),
+    miniPlayBtn: document.getElementById('mini-play-btn'),
+    miniSongTitle: document.getElementById('mini-song-title'),
+    miniEq: document.getElementById('mini-eq')
   });
 
   initAudioVisualizer(
@@ -51,6 +66,7 @@ function bootstrap(): void {
   );
 
   initSpriteCanvas(document.getElementById('character-sprite') as HTMLCanvasElement | null);
+  initSkillsGrid(document.getElementById('skills-grid'), SKILLS);
   initSkillsMarquee(document.getElementById('skills-marquee-track'), SKILLS);
   initCardTilt();
   initCursorEffect();

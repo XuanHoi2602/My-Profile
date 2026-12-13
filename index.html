@@ -19,7 +19,8 @@
   <audio id="bg-music" preload="none"></audio>
 
   <button id="click-to-play" class="click-overlay" type="button" aria-label="Nhấn để vào trang và phát nhạc">
-    Click
+    <span class="click-overlay-title">Click</span>
+    <span class="click-overlay-sub">Nhấn để vào trang &amp; phát nhạc</span>
   </button>
 
   <video
@@ -31,175 +32,415 @@
     preload="metadata"
     disablePictureInPicture
   ></video>
+  <div class="bg-vignette" aria-hidden="true"></div>
 
-  <main class="container">
-    <section class="glass-card left-col" aria-label="Thông tin cá nhân">
-      <div class="banner">
-        <video
-          class="banner-video"
-          autoplay
-          loop
-          muted
-          playsinline
-          preload="metadata"
-          disablePictureInPicture
-        >
-          <source src="./assets/banner.mp4" type="video/mp4">
-        </video>
+  <!-- Top Scroll Progress Bar -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress"></div>
+  </div>
+
+  <!-- Fixed Top Navigation -->
+  <header class="top-nav" aria-label="Điều hướng chính">
+    <a href="#hero" class="nav-brand" data-scroll-to="hero">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>SHANKSYSTEM</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Các phần trang">
+      <a href="#hero" class="nav-link is-active" data-nav-section="hero" aria-current="true">
+        <span class="nav-index">01</span>
+        <span>Profile</span>
+      </a>
+      <a href="#about" class="nav-link" data-nav-section="about">
+        <span class="nav-index">02</span>
+        <span>About</span>
+      </a>
+      <a href="#music" class="nav-link" data-nav-section="music">
+        <span class="nav-index">03</span>
+        <span>Music</span>
+      </a>
+      <a href="#connect" class="nav-link" data-nav-section="connect">
+        <span class="nav-index">04</span>
+        <span>Connect</span>
+      </a>
+    </nav>
+
+    <div class="nav-mini-player" aria-label="Điều khiển nhạc nhanh">
+      <button id="mini-play-btn" class="mini-play-btn" type="button" aria-label="Phát nhạc">
+        <i class="fa-solid fa-play"></i>
+      </button>
+      <a href="#music" class="mini-track-link" data-scroll-to="music" title="Đi tới trình phát nhạc">
+        <span class="mini-eq" id="mini-eq" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span id="mini-song-title">Đang tải nhạc...</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Right Side Section Dots -->
+  <aside class="section-dots" aria-label="Chấm điều hướng các phần">
+    <button type="button" class="dot-btn is-active" data-dot-section="hero" aria-label="Phần 1: Profile" aria-current="true">
+      <span class="dot-label">Profile</span>
+      <span class="dot-indicator" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="dot-btn" data-dot-section="about" aria-label="Phần 2: About &amp; Skills">
+      <span class="dot-label">About &amp; Skills</span>
+      <span class="dot-indicator" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="dot-btn" data-dot-section="music" aria-label="Phần 3: Music &amp; Visualizer">
+      <span class="dot-label">Music</span>
+      <span class="dot-indicator" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="dot-btn" data-dot-section="connect" aria-label="Phần 4: Connections">
+      <span class="dot-label">Connections</span>
+      <span class="dot-indicator" aria-hidden="true"></span>
+    </button>
+  </aside>
+
+  <!-- Full-page Scroll Snap Container -->
+  <main class="snap-container" id="snap-container">
+    <!-- SECTION 1: HERO / PROFILE -->
+    <section class="snap-section is-visible" id="hero" data-section="hero" aria-label="Thông tin cá nhân">
+      <div class="section-inner">
+        <div class="hero-grid">
+          <div class="reveal-item">
+            <article class="glass-card profile-card">
+              <div class="banner">
+                <video
+                  class="banner-video"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  preload="metadata"
+                  disablePictureInPicture
+                >
+                  <source src="./assets/banner.mp4" type="video/mp4">
+                </video>
+              </div>
+
+              <div class="card-body">
+                <div class="avatar-wrapper">
+                  <img
+                    id="discord-avatar"
+                    src="./assets/avatar.jpg"
+                    alt="Ảnh đại diện Xuân Hội"
+                    width="95"
+                    height="95"
+                    decoding="async"
+                  >
+                  <div class="status-bubble" id="discord-bubble"></div>
+                </div>
+
+                <div class="user-info">
+                  <h1 class="display-name" id="discord-name">Xuân Hội</h1>
+                  <div class="username-pronouns">
+                    <span id="discord-tag">hoideptrai_262</span> • dang cap vai lon
+                  </div>
+                  <div class="username-pronouns">
+                    <span id="discord-alias">Shanksystem</span>
+                  </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="profile-badges">
+                  <span class="badge-pill"><i class="fa-solid fa-code"></i> Developer</span>
+                  <span class="badge-pill"><i class="fa-solid fa-chart-line"></i> Data Science</span>
+                  <span class="badge-pill"><i class="fa-solid fa-location-dot"></i> Vietnam</span>
+                </div>
+
+                <div class="hero-actions">
+                  <button type="button" class="action-btn action-btn-primary" data-scroll-to="about">
+                    <span>Khám phá</span>
+                    <i class="fa-solid fa-arrow-down"></i>
+                  </button>
+                  <button type="button" class="action-btn action-btn-ghost" data-scroll-to="music">
+                    <i class="fa-solid fa-headphones"></i>
+                    <span>Nghe nhạc</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="hero-right">
+            <div class="reveal-item reveal-delay-1">
+              <div class="glass-card welcome-widget">
+                <div class="widget-kicker">01 // INTRODUCTION</div>
+                <h2><i class="fa-solid fa-terminal"></i> DEVELOPER &amp; DATA SCIENCE</h2>
+                <p class="typing-container">
+                  <span id="typewriter-text"></span><span class="cursor">|</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="reveal-item reveal-delay-2">
+              <div class="glass-card clock-widget">
+                <div class="clock-info">
+                  <span class="clock-label">LOCAL TIME</span>
+                  <div id="time">00:00</div>
+                  <div id="date">LOADING...</div>
+                </div>
+                <canvas id="character-sprite" width="140" height="120" aria-label="Hoạt ảnh nhân vật"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="card-body">
-        <div class="avatar-wrapper">
-          <img
-            id="discord-avatar"
-            src="./assets/avatar.jpg"
-            alt="Ảnh đại diện Xuân Hội"
-            width="95"
-            height="95"
-            decoding="async"
-          >
-          <div class="status-bubble" id="discord-bubble"></div>
+      <button type="button" class="scroll-cue" data-scroll-to="about" aria-label="Cuộn xuống phần About">
+        <span>Cuộn xuống</span>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+    </section>
+
+    <!-- SECTION 2: ABOUT & SKILLS -->
+    <section class="snap-section" id="about" data-section="about" aria-label="Giới thiệu và kỹ năng công nghệ">
+      <div class="section-inner">
+        <div class="section-header reveal-item">
+          <span class="section-kicker">02 // ABOUT &amp; TECH STACK</span>
+          <h2 class="section-heading">Giới Thiệu &amp; Kỹ Năng</h2>
         </div>
 
-        <div class="user-info">
-          <h1 class="display-name" id="discord-name">Xuân Hội</h1>
-          <div class="username-pronouns">
-            <span id="discord-tag">hoideptrai_262</span> • dang cap vai lon
+        <div class="about-layout">
+          <div class="reveal-item reveal-delay-1">
+            <article class="glass-card about-card">
+              <div class="section-title"><i class="fa-solid fa-user-astronaut"></i> ABOUT ME</div>
+              <p class="bio-text bio-highlight">Thấy đẹp trai lắm hay sao mà vô đây soi?</p>
+              <p class="bio-subtext">
+                Đam mê lập trình, xây dựng sản phẩm web và khám phá thế giới dữ liệu — từ phân tích dữ liệu đến trí tuệ nhân tạo.
+              </p>
+
+              <div class="divider"></div>
+
+              <div class="about-meta-grid">
+                <div class="meta-item">
+                  <span class="meta-label">ALIAS</span>
+                  <span class="meta-value">Shanksystem</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">DISCORD</span>
+                  <span class="meta-value">hoideptrai_262</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">ROLE</span>
+                  <span class="meta-value">Developer &amp; Data Science</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">STACK</span>
+                  <span class="meta-value">Python • TS • AI/ML</span>
+                </div>
+              </div>
+            </article>
           </div>
-          <div class="username-pronouns">
-            <span id="discord-alias">Shanksystem</span>
+
+          <div class="reveal-item reveal-delay-2">
+            <article class="glass-card skills-card">
+              <div class="section-title"><i class="fa-solid fa-layer-group"></i> CORE TECHNOLOGIES</div>
+              <div class="skills-grid" id="skills-grid" aria-label="Danh sách công nghệ"></div>
+            </article>
           </div>
         </div>
 
-        <div class="divider"></div>
-
-        <div class="section-title">ABOUT ME</div>
-        <p class="bio-text">Thấy đẹp trai lắm hay sao mà vô đây soi?</p>
-
-        <div class="visualizer-box" aria-label="Sóng nhạc theo thời gian thực">
-          <div class="visualizer-header">
-            <span><i class="fa-solid fa-wave-square"></i> AUDIO SPECTRUM</span>
-            <span class="visualizer-status">
-              <span class="visualizer-dot" id="visualizer-dot"></span>
-              <span id="visualizer-status">STANDBY</span>
-            </span>
+        <div class="reveal-item reveal-delay-3">
+          <div class="glass-card skills-marquee-widget" aria-label="Kỹ năng công nghệ chạy ngang">
+            <div class="marquee-track" id="skills-marquee-track"></div>
           </div>
-          <canvas id="audio-visualizer"></canvas>
-        </div>
-
-        <div class="section-title spaced">CONNECTIONS</div>
-        <div class="connections-list">
-          <a
-            href="https://www.facebook.com/nguyenxuanhoidz/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="conn-icon"
-            title="Facebook"
-            aria-label="Facebook"
-          >
-            <i class="fa-brands fa-facebook"></i>
-          </a>
-          <a
-            href="https://github.com/XuanHoi2602/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="conn-icon"
-            title="GitHub"
-            aria-label="GitHub"
-          >
-            <i class="fa-brands fa-github"></i>
-          </a>
-          <a
-            href="https://steamcommunity.com/profiles/76561199080406859/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="conn-icon"
-            title="Steam"
-            aria-label="Steam"
-          >
-            <i class="fa-brands fa-steam"></i>
-          </a>
-          <a
-            href="https://zalo.me/0867496730"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="conn-icon"
-            title="Zalo"
-            aria-label="Zalo"
-          >
-            <img src="./assets/zalo-icon.png" alt="Zalo" width="20" height="20" decoding="async">
-          </a>
         </div>
       </div>
     </section>
 
-    <section class="right-col" aria-label="Tiện ích cá nhân">
-      <div class="glass-card welcome-widget">
-        <h3><i class="fa-solid fa-terminal"></i> DEVELOPER &amp; DATA SCIENCE</h3>
-        <p class="typing-container">
-          <span id="typewriter-text"></span><span class="cursor">|</span>
-        </p>
-      </div>
-
-      <div class="glass-card clock-widget">
-        <div class="clock-info">
-          <div id="time">00:00</div>
-          <div id="date">LOADING...</div>
-        </div>
-        <canvas id="character-sprite" width="140" height="120" aria-label="Hoạt ảnh nhân vật"></canvas>
-      </div>
-
-      <div class="glass-card music-widget" id="music-widget">
-        <div class="music-info">
-          <i class="fa-solid fa-music"></i>
-          <span id="song-title">Đang tải nhạc...</span>
+    <!-- SECTION 3: MUSIC & VISUALIZER -->
+    <section class="snap-section" id="music" data-section="music" aria-label="Trình phát nhạc và sóng âm">
+      <div class="section-inner">
+        <div class="section-header reveal-item">
+          <span class="section-kicker">03 // AUDIO STATION</span>
+          <h2 class="section-heading">Music &amp; Audio Spectrum</h2>
         </div>
 
-        <div class="music-controls-wrapper">
-          <div class="main-controls">
-            <button id="prev-btn" class="control-btn" type="button" aria-label="Bài trước">
-              <i class="fa-solid fa-backward"></i>
-            </button>
-            <button id="play-pause-btn" class="control-btn" type="button" aria-label="Phát nhạc">
-              <i class="fa-solid fa-play"></i>
-            </button>
-            <button id="next-btn" class="control-btn" type="button" aria-label="Bài tiếp theo">
-              <i class="fa-solid fa-forward"></i>
-            </button>
+        <div class="music-stage">
+          <div class="music-main-col">
+            <div class="reveal-item reveal-delay-1">
+              <div class="glass-card visualizer-card" aria-label="Sóng nhạc theo thời gian thực">
+                <div class="visualizer-header">
+                  <span><i class="fa-solid fa-wave-square"></i> AUDIO SPECTRUM</span>
+                  <span class="visualizer-status">
+                    <span class="visualizer-dot" id="visualizer-dot"></span>
+                    <span id="visualizer-status">STANDBY</span>
+                  </span>
+                </div>
+                <canvas id="audio-visualizer"></canvas>
+              </div>
+            </div>
+
+            <div class="reveal-item reveal-delay-2">
+              <div class="glass-card music-widget" id="music-widget">
+                <div class="music-header-row">
+                  <div class="music-info">
+                    <i class="fa-solid fa-music"></i>
+                    <span id="song-title">Đang tải nhạc...</span>
+                  </div>
+                  <span class="track-counter" id="track-counter">01 / 10</span>
+                </div>
+
+                <div class="progress-container">
+                  <span id="current-time">0:00</span>
+                  <input
+                    type="range"
+                    id="progress-bar"
+                    value="0"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    aria-label="Tiến độ bài hát"
+                  >
+                  <span id="duration">0:00</span>
+                </div>
+
+                <div class="music-controls-wrapper">
+                  <div class="main-controls">
+                    <button id="prev-btn" class="control-btn" type="button" aria-label="Bài trước">
+                      <i class="fa-solid fa-backward"></i>
+                    </button>
+                    <button id="play-pause-btn" class="control-btn control-btn-primary" type="button" aria-label="Phát nhạc">
+                      <i class="fa-solid fa-play"></i>
+                    </button>
+                    <button id="next-btn" class="control-btn" type="button" aria-label="Bài tiếp theo">
+                      <i class="fa-solid fa-forward"></i>
+                    </button>
+                  </div>
+
+                  <div class="volume-container">
+                    <i class="fa-solid fa-volume-low"></i>
+                    <input
+                      type="range"
+                      id="volume-slider"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      value="0.3"
+                      aria-label="Âm lượng"
+                    >
+                    <i class="fa-solid fa-volume-high"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="volume-container">
-            <i class="fa-solid fa-volume-low"></i>
-            <input
-              type="range"
-              id="volume-slider"
-              min="0"
-              max="1"
-              step="0.05"
-              value="0.3"
-              aria-label="Âm lượng"
+          <div class="reveal-item reveal-delay-2">
+            <aside class="glass-card playlist-card" aria-label="Danh sách phát nhạc">
+              <div class="playlist-header">
+                <span><i class="fa-solid fa-list-ul"></i> PLAYLIST</span>
+                <span class="playlist-count" id="playlist-total">10 TRACKS</span>
+              </div>
+              <ul class="playlist-list" id="playlist-list"></ul>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CONNECTIONS -->
+    <section class="snap-section" id="connect" data-section="connect" aria-label="Liên kết mạng xã hội">
+      <div class="section-inner">
+        <div class="section-header reveal-item">
+          <span class="section-kicker">04 // CONNECTIONS</span>
+          <h2 class="section-heading">Kết Nối Với Tôi</h2>
+          <p class="section-subtitle">
+            Ghé thăm các trang cá nhân hoặc nhắn tin trực tiếp qua các nền tảng bên dưới.
+          </p>
+        </div>
+
+        <div class="connections-grid">
+          <div class="reveal-item reveal-delay-1">
+            <a
+              href="https://www.facebook.com/nguyenxuanhoidz/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="glass-card connect-card connect-facebook"
+              aria-label="Facebook"
             >
-            <i class="fa-solid fa-volume-high"></i>
+              <div class="connect-icon">
+                <i class="fa-brands fa-facebook"></i>
+              </div>
+              <div class="connect-details">
+                <span class="connect-name">Facebook</span>
+                <span class="connect-handle">@nguyenxuanhoidz</span>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square connect-arrow" aria-hidden="true"></i>
+            </a>
           </div>
 
-          <div class="progress-container">
-            <span id="current-time">0:00</span>
-            <input
-              type="range"
-              id="progress-bar"
-              value="0"
-              min="0"
-              max="100"
-              step="0.1"
-              aria-label="Tiến độ bài hát"
+          <div class="reveal-item reveal-delay-1">
+            <a
+              href="https://github.com/XuanHoi2602/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="glass-card connect-card connect-github"
+              aria-label="GitHub"
             >
-            <span id="duration">0:00</span>
+              <div class="connect-icon">
+                <i class="fa-brands fa-github"></i>
+              </div>
+              <div class="connect-details">
+                <span class="connect-name">GitHub</span>
+                <span class="connect-handle">@XuanHoi2602</span>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square connect-arrow" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <div class="reveal-item reveal-delay-2">
+            <a
+              href="https://steamcommunity.com/profiles/76561199080406859/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="glass-card connect-card connect-steam"
+              aria-label="Steam"
+            >
+              <div class="connect-icon">
+                <i class="fa-brands fa-steam"></i>
+              </div>
+              <div class="connect-details">
+                <span class="connect-name">Steam</span>
+                <span class="connect-handle">Shanksystem Gaming</span>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square connect-arrow" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <div class="reveal-item reveal-delay-2">
+            <a
+              href="https://zalo.me/0867496730"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="glass-card connect-card connect-zalo"
+              aria-label="Zalo"
+            >
+              <div class="connect-icon">
+                <img src="./assets/zalo-icon.png" alt="Zalo" width="26" height="26" decoding="async">
+              </div>
+              <div class="connect-details">
+                <span class="connect-name">Zalo</span>
+                <span class="connect-handle">0867 496 730</span>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square connect-arrow" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
-      </div>
 
-      <div class="glass-card skills-marquee-widget" aria-label="Kỹ năng công nghệ">
-        <div class="marquee-track" id="skills-marquee-track"></div>
+        <footer class="site-footer reveal-item reveal-delay-3">
+          <span>Shanksystem • Xuân Hội</span>
+          <button type="button" class="back-top-btn" data-scroll-to="hero" aria-label="Về đầu trang">
+            <i class="fa-solid fa-arrow-up"></i>
+            <span>Về đầu trang</span>
+          </button>
+        </footer>
       </div>
     </section>
   </main>
