@@ -248,15 +248,9 @@ export function initMusicPlayer(els: MusicPlayerElements): MusicPlayerController
       msg.textContent =
         config?.mode === 'youtube-playlist' && config.youtubePlaylistId
           ? 'Đang kết nối Playlist YouTube... Nhấn nút Phát để đồng bộ danh sách bài.'
-          : 'Chưa có bài nhạc nào. Mở trang Admin để gắn link YouTube Playlist hoặc thêm bài hát.';
-
-      const adminLink = document.createElement('a');
-      adminLink.href = './admin.html';
-      adminLink.className = 'playlist-admin-cta';
-      adminLink.innerHTML = '<i class="fa-solid fa-sliders"></i><span>Mở trang Admin Playlist</span>';
+          : 'Chưa có bài nhạc nào trong danh sách.';
 
       emptyLi.appendChild(msg);
-      emptyLi.appendChild(adminLink);
       playlistList.appendChild(emptyLi);
       return;
     }
@@ -477,7 +471,7 @@ export function initMusicPlayer(els: MusicPlayerElements): MusicPlayerController
 
     if (tracks.length === 0) {
       setPlayState(false);
-      updateTrackMetaUI(0, 'Chưa có bài hát (mở /admin)');
+      updateTrackMetaUI(0, 'Chưa có bài hát');
       return;
     }
 
@@ -641,7 +635,7 @@ export function initMusicPlayer(els: MusicPlayerElements): MusicPlayerController
     } else if (tracks.length > 0) {
       loadTrack(currentIndex, shouldAutoPlay);
     } else {
-      updateTrackMetaUI(0, 'Chưa có bài hát — mở /admin để thêm');
+      updateTrackMetaUI(0, 'Chưa có bài hát');
     }
   };
 

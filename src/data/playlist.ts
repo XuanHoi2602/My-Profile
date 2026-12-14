@@ -320,7 +320,9 @@ function readLocalConfig(): PlaylistConfig | null {
 }
 
 async function fetchRemoteConfig(): Promise<PlaylistConfig | null> {
-  const endpoints = [`/api/playlist?t=${Date.now()}`, `./playlist-config.json?t=${Date.now()}`];
+  const isSubpage = /\/shanksystem(?:\/(?:index\.html)?)?$/i.test(window.location.pathname);
+  const staticConfigPath = isSubpage ? '../playlist-config.json' : './playlist-config.json';
+  const endpoints = [`/api/playlist?t=${Date.now()}`, `${staticConfigPath}?t=${Date.now()}`];
 
   for (const endpoint of endpoints) {
     try {

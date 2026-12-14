@@ -808,10 +808,11 @@ function playlistAdminApiPlugin(): Plugin {
       const parsedUrl = new URL(rawUrl, 'http://localhost');
       const pathname = parsedUrl.pathname;
 
-      // Clean rewrite for /admin -> /admin.html
-      if (pathname === '/admin' || pathname === '/admin/') {
-        req.url = `/admin.html${parsedUrl.search}`;
-        next();
+      // Redirect /shanksystem -> /shanksystem/ so relative assets (../) match static hosts like GitHub Pages
+      if (pathname === '/shanksystem') {
+        res.statusCode = 302;
+        res.setHeader('Location', `/shanksystem/${parsedUrl.search}`);
+        res.end();
         return;
       }
 
@@ -1006,7 +1007,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'index.html'),
-        admin: path.resolve(__dirname, 'admin.html')
+        shanksystem: path.resolve(__dirname, 'shanksystem', 'index.html')
       },
       output: {
         manualChunks: undefined
