@@ -7,6 +7,7 @@ import { initCardTilt } from './modules/cardTilt';
 import { initClock } from './modules/clock';
 import { initCursorEffect } from './modules/cursorEffect';
 import { initLanyard } from './modules/lanyard';
+import { initLyricsEngine } from './modules/lyricsEngine';
 import { initSkillsGrid, initSkillsMarquee } from './modules/marquee';
 import { initMusicPlayer } from './modules/musicPlayer';
 import { initScrollNavigation } from './modules/scrollNavigation';
@@ -33,8 +34,28 @@ function bootstrap(): void {
 
   const audioEl = document.getElementById('bg-music') as HTMLAudioElement | null;
 
-  initMusicPlayer({
+  const visualizer = initAudioVisualizer(
+    audioEl,
+    document.getElementById('audio-visualizer') as HTMLCanvasElement | null,
+    document.getElementById('visualizer-status'),
+    document.getElementById('visualizer-dot')
+  );
+
+  let seekMusicTo: ((seconds: number) => void) | null = null;
+
+  const lyrics = initLyricsEngine({
+    visualizerCard: document.getElementById('visualizer-card'),
+    stage: document.getElementById('lyrics-stage'),
+    viewport: document.getElementById('lyrics-viewport'),
+    track: document.getElementById('lyrics-track'),
+    onSeek: (seconds) => {
+      seekMusicTo?.(seconds);
+    }
+  });
+
+  const player = initMusicPlayer({
     audio: audioEl,
+    ytHost: document.getElementById('yt-player-host'),
     overlay: overlayEl,
     songTitle: document.getElementById('song-title'),
     currentTime: document.getElementById('current-time'),
@@ -45,19 +66,23 @@ function bootstrap(): void {
     progressBar: document.getElementById('progress-bar') as HTMLInputElement | null,
     volumeSlider: document.getElementById('volume-slider') as HTMLInputElement | null,
     trackCounter: document.getElementById('track-counter'),
+    playlistHeading: document.getElementById('playlist-heading'),
     playlistTotal: document.getElementById('playlist-total'),
     playlistList: document.getElementById('playlist-list'),
     miniPlayBtn: document.getElementById('mini-play-btn'),
     miniSongTitle: document.getElementById('mini-song-title'),
-    miniEq: document.getElementById('mini-eq')
+    miniEq: document.getElementById('mini-eq'),
+    onPlaybackChange: (snapshot) => {
+      visualizer.setPlaybackState(snapshot);
+    },
+    onTrackChange: (track) => {
+      lyrics.loadTrack(track);
+    },
+    onTimeUpdate: (timeSec, durationSec) => {
+      lyrics.updateTime(timeSec, durationSec);
+    }
   });
-
-  initAudioVisualizer(
-    audioEl,
-    document.getElementById('audio-visualizer') as HTMLCanvasElement | null,
-    document.getElementById('visualizer-status'),
-    document.getElementById('visualizer-dot')
-  );
+  seekMusicTo = player.seekTo;
 
   initBackgroundVideo(
     document.getElementById('bg-video-player') as HTMLVideoElement | null,

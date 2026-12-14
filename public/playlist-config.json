@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "mode": "custom",
+  "playlistName": "Shanksystem Playlist",
+  "youtubePlaylistUrl": "",
+  "youtubePlaylistId": "",
+  "shuffle": false,
+  "tracks": [
+    {
+      "id": "yt-xypzmu5mMPY",
+      "type": "youtube",
+      "videoId": "xypzmu5mMPY",
+      "url": "https://www.youtube.com/watch?v=xypzmu5mMPY",
+      "title": "SƠN TÙNG M-TP | MUỘN RỒI MÀ SAO CÒN",
+      "author": "Sơn Tùng M-TP Official",
+      "thumbnail": "https://i.ytimg.com/vi/xypzmu5mMPY/mqdefault.jpg"
+    },
+    {
+      "id": "yt-abPmZCZZrFA",
+      "type": "youtube",
+      "videoId": "abPmZCZZrFA",
+      "url": "https://www.youtube.com/watch?v=abPmZCZZrFA",
+      "title": "SƠN TÙNG M-TP | ĐỪNG LÀM TRÁI TIM ANH ĐAU",
+      "author": "Sơn Tùng M-TP Official",
+      "thumbnail": "https://i.ytimg.com/vi/abPmZCZZrFA/mqdefault.jpg"
+    },
+    {
+      "id": "yt-T7ksmtaVeOk",
+      "type": "youtube",
+      "videoId": "T7ksmtaVeOk",
+      "url": "https://www.youtube.com/watch?v=T7ksmtaVeOk",
+      "title": "Low G | In Love (ft. JustaTee)",
+      "author": "Low G",
+      "thumbnail": "https://i.ytimg.com/vi/T7ksmtaVeOk/mqdefault.jpg"
+    },
+    {
+      "id": "yt-f-VsoLm4i5c",
+      "type": "youtube",
+      "videoId": "f-VsoLm4i5c",
+      "url": "https://www.youtube.com/watch?v=f-VsoLm4i5c",
+      "title": "Từng Ngày Yêu Em / buitruonglinh",
+      "author": "buitruonglinh",
+      "thumbnail": "https://i.ytimg.com/vi/f-VsoLm4i5c/mqdefault.jpg"
+    },
+    {
+      "id": "yt-cthtCRmTcgA",
+      "type": "youtube",
+      "videoId": "cthtCRmTcgA",
+      "url": "https://www.youtube.com/watch?v=cthtCRmTcgA",
+      "title": "VSTRA - Ai Ngoài Anh (Official Audio)",
+      "author": "VSTRA",
+      "thumbnail": "https://i.ytimg.com/vi/cthtCRmTcgA/mqdefault.jpg"
+    }
+  ],
+  "customTracks": [
+    {
+      "id": "yt-xypzmu5mMPY",
+      "type": "youtube",
+      "videoId": "xypzmu5mMPY",
+      "url": "https://www.youtube.com/watch?v=xypzmu5mMPY",
+      "title": "SƠN TÙNG M-TP | MUỘN RỒI MÀ SAO CÒN",
+      "author": "Sơn Tùng M-TP Official",
+      "thumbnail": "https://i.ytimg.com/vi/xypzmu5mMPY/mqdefault.jpg"
+    },
+    {
+      "id": "yt-abPmZCZZrFA",
+      "type": "youtube",
+      "videoId": "abPmZCZZrFA",
+      "url": "https://www.youtube.com/watch?v=abPmZCZZrFA",
+      "title": "SƠN TÙNG M-TP | ĐỪNG LÀM TRÁI TIM ANH ĐAU",
+      "author": "Sơn Tùng M-TP Official",
+      "thumbnail": "https://i.ytimg.com/vi/abPmZCZZrFA/mqdefault.jpg"
+    },
+    {
+      "id": "yt-T7ksmtaVeOk",
+      "type": "youtube",
+      "videoId": "T7ksmtaVeOk",
+      "url": "https://www.youtube.com/watch?v=T7ksmtaVeOk",
+      "title": "Low G | In Love (ft. JustaTee)",
+      "author": "Low G",
+      "thumbnail": "https://i.ytimg.com/vi/T7ksmtaVeOk/mqdefault.jpg"
+    },
+    {
+      "id": "yt-f-VsoLm4i5c",
+      "type": "youtube",
+      "videoId": "f-VsoLm4i5c",
+      "url": "https://www.youtube.com/watch?v=f-VsoLm4i5c",
+      "title": "Từng Ngày Yêu Em / buitruonglinh",
+      "author": "buitruonglinh",
+      "thumbnail": "https://i.ytimg.com/vi/f-VsoLm4i5c/mqdefault.jpg"
+    },
+    {
+      "id": "yt-cthtCRmTcgA",
+      "type": "youtube",
+      "videoId": "cthtCRmTcgA",
+      "url": "https://www.youtube.com/watch?v=cthtCRmTcgA",
+      "title": "VSTRA - Ai Ngoài Anh (Official Audio)",
+      "author": "VSTRA",
+      "thumbnail": "https://i.ytimg.com/vi/cthtCRmTcgA/mqdefault.jpg"
+    }
+  ],
+  "youtubePlaylistTracks": [],
+  "updatedAt": 1797248980000
+}

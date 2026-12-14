@@ -16,6 +16,9 @@ function createSkillGroup(skills: readonly SkillIcon[], ariaHidden: boolean): HT
     img.height = 30;
     img.loading = 'lazy';
     img.decoding = 'async';
+    if (skill.invertOnDark) {
+      img.className = 'skill-icon-invert';
+    }
     group.appendChild(img);
   }
 
@@ -58,6 +61,9 @@ export function initSkillsGrid(
     img.height = 20;
     img.loading = 'lazy';
     img.decoding = 'async';
+    if (skill.invertOnDark) {
+      img.className = 'skill-icon-invert';
+    }
 
     const label = document.createElement('span');
     label.textContent = skill.name;

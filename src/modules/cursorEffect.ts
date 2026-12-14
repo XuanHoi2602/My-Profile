@@ -1,23 +1,11 @@
-interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  hue: number;
-  alpha: number;
-  decay: number;
-}
-
 interface TrailPoint {
   x: number;
   y: number;
-  hue: number;
-  age: number;
+  bornAt: number;
 }
 
-const MAX_PARTICLES = 90;
-const MAX_TRAIL_POINTS = 18;
+const MAX_TRAIL_POINTS = 42;
+const TRAIL_LIFETIME_MS = 350;
 
 export function initCursorEffect(): void {
   const supportsFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -29,48 +17,25 @@ export function initCursorEffect(): void {
   canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
 
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
   if (!ctx) return;
 
   let width = window.innerWidth;
   let height = window.innerHeight;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+  // Dùng 1x CSS pixel cho vệt neon mềm — giảm 4 lần số pixel phải vẽ trên màn hình HiDPI
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = width;
+    canvas.height = height;
   };
   resize();
   window.addEventListener('resize', resize, { passive: true });
 
-  const particles: Particle[] = [];
   const trail: TrailPoint[] = [];
-  let hue = 170;
-  let lastX = -999;
-  let lastY = -999;
   let rafId = 0;
-
-  const spawnParticles = (x: number, y: number, count: number, speedScale = 1) => {
-    for (let i = 0; i < count; i++) {
-      if (particles.length >= MAX_PARTICLES) particles.shift();
-      const angle = Math.random() * Math.PI * 2;
-      const speed = (0.4 + Math.random() * 1.8) * speedScale;
-      particles.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 0.25,
-        size: 1.8 + Math.random() * 2.8,
-        hue: (hue + (Math.random() * 50 - 25) + 360) % 360,
-        alpha: 0.95,
-        decay: 0.022 + Math.random() * 0.02
-      });
-    }
-  };
+  let prevDirty: { x: number; y: number; w: number; h: number } | null = null;
 
   const ensureLoop = () => {
     if (!rafId && !document.hidden) {
@@ -78,64 +43,94 @@ export function initCursorEffect(): void {
     }
   };
 
-  const render = () => {
+  const render = (now: number) => {
     rafId = 0;
     if (document.hidden) return;
 
-    ctx.clearRect(0, 0, width, height);
-    ctx.globalCompositeOperation = 'lighter';
-
-    // Vẽ dải ánh sáng cầu vồng mượt theo con trỏ
-    for (let i = 0; i < trail.length; i++) {
-      trail[i].age += 1;
+    // Chỉ xóa vùng dirty của frame trước thay vì clear toàn bộ màn hình
+    if (prevDirty) {
+      ctx.clearRect(prevDirty.x, prevDirty.y, prevDirty.w, prevDirty.h);
+      prevDirty = null;
     }
-    while (trail.length > 0 && trail[0].age > MAX_TRAIL_POINTS) {
+
+    while (trail.length > 0 && now - trail[0].bornAt > TRAIL_LIFETIME_MS) {
       trail.shift();
     }
 
     if (trail.length > 1) {
+      let minX = width;
+      let minY = height;
+      let maxX = 0;
+      let maxY = 0;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+
+      // Không dùng ctx.shadowBlur (rất nặng GPU) — mô phỏng ánh sáng neon bằng 3 lớp nét chồng mượt
       for (let i = 1; i < trail.length; i++) {
         const p0 = trail[i - 1];
         const p1 = trail[i];
-        const progress = i / trail.length;
+        const pNext = trail[Math.min(i + 1, trail.length - 1)];
+
+        const prevMidX = i === 1 ? p0.x : (p0.x + p1.x) * 0.5;
+        const prevMidY = i === 1 ? p0.y : (p0.y + p1.y) * 0.5;
+        const midX = (p1.x + pNext.x) * 0.5;
+        const midY = (p1.y + pNext.y) * 0.5;
+
+        if (prevMidX < minX) minX = prevMidX;
+        if (prevMidY < minY) minY = prevMidY;
+        if (prevMidX > maxX) maxX = prevMidX;
+        if (prevMidY > maxY) maxY = prevMidY;
+        if (p1.x < minX) minX = p1.x;
+        if (p1.y < minY) minY = p1.y;
+        if (p1.x > maxX) maxX = p1.x;
+        if (p1.y > maxY) maxY = p1.y;
+        if (midX < minX) minX = midX;
+        if (midY < minY) minY = midY;
+        if (midX > maxX) maxX = midX;
+        if (midY > maxY) maxY = midY;
+
+        const posProgress = i / (trail.length - 1);
+        const ageLife = Math.max(0, 1 - (now - p1.bornAt) / TRAIL_LIFETIME_MS);
+        const intensity = posProgress * ageLife;
+        if (intensity <= 0.015) continue;
+
         ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(p1.x, p1.y);
-        ctx.strokeStyle = `hsla(${p1.hue}, 95%, 65%, ${(progress * 0.55).toFixed(3)})`;
-        ctx.lineWidth = progress * 5.5;
+        ctx.moveTo(prevMidX, prevMidY);
+        ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+
+        // Lớp 1: Quầng sáng neon rộng
+        ctx.strokeStyle = `rgba(45, 212, 191, ${(intensity * 0.14).toFixed(3)})`;
+        ctx.lineWidth = intensity * 16;
+        ctx.stroke();
+
+        // Lớp 2: Thân neon cyan-teal
+        ctx.strokeStyle = `rgba(94, 234, 212, ${(intensity * 0.45).toFixed(3)})`;
+        ctx.lineWidth = intensity * 6;
+        ctx.stroke();
+
+        // Lớp 3: Lõi sáng trắng sắc nét
+        ctx.strokeStyle = `rgba(236, 254, 255, ${(intensity * 0.92).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.6, intensity * 2.1);
         ctx.stroke();
       }
-    }
 
-    // Vẽ các hạt sáng lấp lánh
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vx *= 0.97;
-      p.vy *= 0.97;
-      p.alpha -= p.decay;
+      ctx.restore();
 
-      if (p.alpha <= 0.02) {
-        particles.splice(i, 1);
-        continue;
+      const pad = 24;
+      const dx = Math.max(0, Math.floor(minX - pad));
+      const dy = Math.max(0, Math.floor(minY - pad));
+      const dw = Math.min(width - dx, Math.ceil(maxX - minX + pad * 2));
+      const dh = Math.min(height - dy, Math.ceil(maxY - minY + pad * 2));
+      if (dw > 0 && dh > 0) {
+        prevDirty = { x: dx, y: dy, w: dw, h: dh };
       }
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * p.alpha, 0, Math.PI * 2);
-      ctx.fillStyle = `hsla(${p.hue}, 100%, 70%, ${p.alpha.toFixed(3)})`;
-      ctx.shadowColor = `hsl(${p.hue}, 100%, 60%)`;
-      ctx.shadowBlur = 8;
-      ctx.fill();
     }
 
-    ctx.shadowBlur = 0;
-    ctx.globalCompositeOperation = 'source-over';
-
-    // Tự dừng vòng lặp khi đứng yên và toàn bộ hạt đã tắt (0% CPU khi idle)
-    if (particles.length > 0 || trail.length > 0) {
+    // Dừng hoàn toàn vòng lặp khi đứng yên (0% CPU/GPU)
+    if (trail.length > 0) {
       rafId = window.requestAnimationFrame(render);
     }
   };
@@ -143,32 +138,37 @@ export function initCursorEffect(): void {
   window.addEventListener(
     'mousemove',
     (e: MouseEvent) => {
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      const dist = Math.hypot(dx, dy);
+      const now = performance.now();
+      const prev = trail[trail.length - 1];
 
-      hue = (hue + Math.min(dist * 0.35, 8)) % 360;
-      lastX = e.clientX;
-      lastY = e.clientY;
+      if (prev) {
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 2) return;
 
-      trail.push({ x: e.clientX, y: e.clientY, hue, age: 0 });
-      if (trail.length > MAX_TRAIL_POINTS) trail.shift();
-
-      if (dist > 4) {
-        spawnParticles(e.clientX, e.clientY, dist > 25 ? 2 : 1, 0.85);
+        if (dist > 18) {
+          const steps = Math.min(3, Math.floor(dist / 16));
+          for (let s = 1; s < steps; s++) {
+            const t = s / steps;
+            trail.push({
+              x: prev.x + dx * t,
+              y: prev.y + dy * t,
+              bornAt: now - (1 - t) * 14
+            });
+          }
+        }
       }
+
+      trail.push({ x: e.clientX, y: e.clientY, bornAt: now });
+      while (trail.length > MAX_TRAIL_POINTS) {
+        trail.shift();
+      }
+
       ensureLoop();
     },
     { passive: true }
   );
 
-  window.addEventListener(
-    'mousedown',
-    (e: MouseEvent) => {
-      hue = (hue + 35) % 360;
-      spawnParticles(e.clientX, e.clientY, 14, 1.8);
-      ensureLoop();
-    },
-    { passive: true }
-  );
+  window.addEventListener('mouseleave', ensureLoop, { passive: true });
 }

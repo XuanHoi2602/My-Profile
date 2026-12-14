@@ -11,16 +11,18 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://api.lanyard.rest" crossorigin>
   <link rel="preconnect" href="https://cdn.discordapp.com" crossorigin>
+  <link rel="preconnect" href="https://www.youtube.com" crossorigin>
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
 <body>
-  <audio id="bg-music" preload="none"></audio>
+  <audio id="bg-music" preload="none" crossorigin="anonymous"></audio>
+  <div id="yt-player-host" class="yt-hidden-host" aria-hidden="true"></div>
 
-  <button id="click-to-play" class="click-overlay" type="button" aria-label="Nhấn để vào trang và phát nhạc">
+  <button id="click-to-play" class="click-overlay" type="button" aria-label="Click để vào trang">
     <span class="click-overlay-title">Click</span>
-    <span class="click-overlay-sub">Nhấn để vào trang &amp; phát nhạc</span>
   </button>
 
   <video
@@ -48,19 +50,15 @@
 
     <nav class="nav-links" aria-label="Các phần trang">
       <a href="#hero" class="nav-link is-active" data-nav-section="hero" aria-current="true">
-        <span class="nav-index">01</span>
         <span>Profile</span>
       </a>
       <a href="#about" class="nav-link" data-nav-section="about">
-        <span class="nav-index">02</span>
         <span>About</span>
       </a>
       <a href="#music" class="nav-link" data-nav-section="music">
-        <span class="nav-index">03</span>
         <span>Music</span>
       </a>
       <a href="#connect" class="nav-link" data-nav-section="connect">
-        <span class="nav-index">04</span>
         <span>Connect</span>
       </a>
     </nav>
@@ -149,19 +147,8 @@
 
                 <div class="profile-badges">
                   <span class="badge-pill"><i class="fa-solid fa-code"></i> Developer</span>
-                  <span class="badge-pill"><i class="fa-solid fa-chart-line"></i> Data Science</span>
+                  <span class="badge-pill"><i class="fa-solid fa-gamepad"></i> Game Dev</span>
                   <span class="badge-pill"><i class="fa-solid fa-location-dot"></i> Vietnam</span>
-                </div>
-
-                <div class="hero-actions">
-                  <button type="button" class="action-btn action-btn-primary" data-scroll-to="about">
-                    <span>Khám phá</span>
-                    <i class="fa-solid fa-arrow-down"></i>
-                  </button>
-                  <button type="button" class="action-btn action-btn-ghost" data-scroll-to="music">
-                    <i class="fa-solid fa-headphones"></i>
-                    <span>Nghe nhạc</span>
-                  </button>
                 </div>
               </div>
             </article>
@@ -170,8 +157,8 @@
           <div class="hero-right">
             <div class="reveal-item reveal-delay-1">
               <div class="glass-card welcome-widget">
-                <div class="widget-kicker">01 // INTRODUCTION</div>
-                <h2><i class="fa-solid fa-terminal"></i> DEVELOPER &amp; DATA SCIENCE</h2>
+                <div class="widget-kicker">INTRODUCTION</div>
+                <h2><i class="fa-solid fa-terminal"></i> SOFTWARE &amp; GAME DEVELOPER</h2>
                 <p class="typing-container">
                   <span id="typewriter-text"></span><span class="cursor">|</span>
                 </p>
@@ -202,8 +189,7 @@
     <section class="snap-section" id="about" data-section="about" aria-label="Giới thiệu và kỹ năng công nghệ">
       <div class="section-inner">
         <div class="section-header reveal-item">
-          <span class="section-kicker">02 // ABOUT &amp; TECH STACK</span>
-          <h2 class="section-heading">Giới Thiệu &amp; Kỹ Năng</h2>
+          <span class="section-kicker">ABOUT &amp; TECH STACK</span>
         </div>
 
         <div class="about-layout">
@@ -212,7 +198,7 @@
               <div class="section-title"><i class="fa-solid fa-user-astronaut"></i> ABOUT ME</div>
               <p class="bio-text bio-highlight">Thấy đẹp trai lắm hay sao mà vô đây soi?</p>
               <p class="bio-subtext">
-                Đam mê lập trình, xây dựng sản phẩm web và khám phá thế giới dữ liệu — từ phân tích dữ liệu đến trí tuệ nhân tạo.
+                Đam mê lập trình, xây dựng sản phẩm web, phần mềm và phát triển game với Rust, C# &amp; Unity.
               </p>
 
               <div class="divider"></div>
@@ -228,11 +214,11 @@
                 </div>
                 <div class="meta-item">
                   <span class="meta-label">ROLE</span>
-                  <span class="meta-value">Developer &amp; Data Science</span>
+                  <span class="meta-value">Software &amp; Game Dev</span>
                 </div>
                 <div class="meta-item">
                   <span class="meta-label">STACK</span>
-                  <span class="meta-value">Python • TS • AI/ML</span>
+                  <span class="meta-value">Rust • C# • Unity • TS</span>
                 </div>
               </div>
             </article>
@@ -258,20 +244,26 @@
     <section class="snap-section" id="music" data-section="music" aria-label="Trình phát nhạc và sóng âm">
       <div class="section-inner">
         <div class="section-header reveal-item">
-          <span class="section-kicker">03 // AUDIO STATION</span>
-          <h2 class="section-heading">Music &amp; Audio Spectrum</h2>
+          <span class="section-kicker">AUDIO STATION</span>
         </div>
 
         <div class="music-stage">
           <div class="music-main-col">
             <div class="reveal-item reveal-delay-1">
-              <div class="glass-card visualizer-card" aria-label="Sóng nhạc theo thời gian thực">
+              <div class="glass-card visualizer-card has-lyrics" id="visualizer-card" aria-label="Sóng nhạc và phụ đề theo thời gian thực">
                 <div class="visualizer-header">
                   <span><i class="fa-solid fa-wave-square"></i> AUDIO SPECTRUM</span>
                   <span class="visualizer-status">
                     <span class="visualizer-dot" id="visualizer-dot"></span>
                     <span id="visualizer-status">STANDBY</span>
                   </span>
+                </div>
+                <div class="lyrics-stage" id="lyrics-stage" aria-live="polite">
+                  <div class="lyrics-viewport" id="lyrics-viewport">
+                    <div class="lyrics-track" id="lyrics-track">
+                      <div class="lyrics-row is-active is-muted">Phụ đề sẽ hiển thị khi phát nhạc</div>
+                    </div>
+                  </div>
                 </div>
                 <canvas id="audio-visualizer"></canvas>
               </div>
@@ -335,8 +327,21 @@
           <div class="reveal-item reveal-delay-2">
             <aside class="glass-card playlist-card" aria-label="Danh sách phát nhạc">
               <div class="playlist-header">
-                <span><i class="fa-solid fa-list-ul"></i> PLAYLIST</span>
-                <span class="playlist-count" id="playlist-total">10 TRACKS</span>
+                <span class="playlist-header-title">
+                  <i class="fa-solid fa-list-ul"></i>
+                  <span id="playlist-heading">PLAYLIST</span>
+                </span>
+                <div class="playlist-header-right">
+                  <span class="playlist-count" id="playlist-total">LOADING...</span>
+                  <a
+                    href="./admin.html"
+                    class="playlist-admin-link"
+                    title="Mở trang Admin quản lý Playlist"
+                    aria-label="Mở trang Admin quản lý Playlist"
+                  >
+                    <i class="fa-solid fa-sliders"></i>
+                  </a>
+                </div>
               </div>
               <ul class="playlist-list" id="playlist-list"></ul>
             </aside>
@@ -349,8 +354,7 @@
     <section class="snap-section" id="connect" data-section="connect" aria-label="Liên kết mạng xã hội">
       <div class="section-inner">
         <div class="section-header reveal-item">
-          <span class="section-kicker">04 // CONNECTIONS</span>
-          <h2 class="section-heading">Kết Nối Với Tôi</h2>
+          <span class="section-kicker">CONNECTIONS</span>
           <p class="section-subtitle">
             Ghé thăm các trang cá nhân hoặc nhắn tin trực tiếp qua các nền tảng bên dưới.
           </p>
@@ -434,14 +438,12 @@
           </div>
         </div>
 
-        <footer class="site-footer reveal-item reveal-delay-3">
-          <span>Shanksystem • Xuân Hội</span>
-          <button type="button" class="back-top-btn" data-scroll-to="hero" aria-label="Về đầu trang">
-            <i class="fa-solid fa-arrow-up"></i>
-            <span>Về đầu trang</span>
-          </button>
-        </footer>
       </div>
+
+      <button type="button" class="scroll-cue scroll-cue-up" data-scroll-to="hero" aria-label="Về đầu trang">
+        <i class="fa-solid fa-chevron-up"></i>
+        <span>Về đầu trang</span>
+      </button>
     </section>
   </main>
 

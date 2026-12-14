@@ -70,13 +70,30 @@ export function initScrollNavigation({
     }, 220);
   };
 
+  const applySectionStates = (activeIdx: number) => {
+    sections.forEach((sec, idx) => {
+      sec.classList.toggle('is-visible', idx === activeIdx);
+      sec.classList.toggle('is-above', idx < activeIdx);
+      sec.classList.toggle('is-below', idx > activeIdx);
+    });
+  };
+
+  // Initialize starting section states (Hero visible, others poised below)
+  applySectionStates(0);
+
   const setActiveByIndex = (index: number, updateHash = true) => {
     const clamped = Math.max(0, Math.min(sections.length - 1, index));
     const section = sections[clamped];
     const sectionId = section?.dataset.section ?? '';
     if (!sectionId) return;
 
-    section.classList.add('is-visible');
+    if (isFullPageMode()) {
+      applySectionStates(clamped);
+    } else {
+      section.classList.add('is-visible');
+      section.classList.remove('is-above', 'is-below');
+    }
+
     if (clamped === activeIndex && sectionId === activeSectionId) return;
 
     activeIndex = clamped;
@@ -302,28 +319,33 @@ export function initScrollNavigation({
     }
   });
 
-  // One-time reveal observer (zero repeated overhead after revealed)
+  // Continuous directional reveal/exit observer for free-scroll / mobile mode
   if (typeof IntersectionObserver !== 'undefined') {
     const revealObserver = new IntersectionObserver(
-      (entries, obs) => {
+      (entries) => {
+        if (isFullPageMode()) return;
+        const rootTop = container.getBoundingClientRect().top;
         entries.forEach((entry) => {
+          const section = entry.target as HTMLElement;
           if (entry.isIntersecting) {
-            const section = entry.target as HTMLElement;
             section.classList.add('is-visible');
-            obs.unobserve(section);
+            section.classList.remove('is-above', 'is-below');
+          } else {
+            const exitedAbove = entry.boundingClientRect.top < rootTop;
+            section.classList.remove('is-visible');
+            section.classList.toggle('is-above', exitedAbove);
+            section.classList.toggle('is-below', !exitedAbove);
           }
         });
       },
       {
         root: container,
-        threshold: 0.12
+        threshold: 0.14
       }
     );
 
     sections.forEach((section) => {
-      if (!section.classList.contains('is-visible')) {
-        revealObserver.observe(section);
-      }
+      revealObserver.observe(section);
     });
   } else {
     sections.forEach((section) => section.classList.add('is-visible'));
@@ -342,6 +364,7 @@ export function initScrollNavigation({
   container.addEventListener(
     'scroll',
     () => {
+      if (isAnimating) return;
       if (!scrollRaf) {
         scrollRaf = window.requestAnimationFrame(onScrollFrame);
       }

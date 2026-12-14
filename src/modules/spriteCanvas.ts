@@ -20,17 +20,15 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
 export function initSpriteCanvas(canvas: HTMLCanvasElement | null): void {
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
-  // Thiết lập kích thước Canvas 1 lần duy nhất thay vì reset liên tục mỗi frame
   canvas.width = CANVAS_WIDTH;
   canvas.height = CANVAS_HEIGHT;
   ctx.imageSmoothingEnabled = false;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Preload tất cả sprite sheet song song để không bao giờ bị nháy trắng khi chuyển nhân vật
   Promise.all(
     CHARACTER_SPRITES.map(async (config): Promise<LoadedSprite | null> => {
       try {
@@ -47,15 +45,13 @@ export function initSpriteCanvas(canvas: HTMLCanvasElement | null): void {
 
     let spriteIndex = 0;
     let frameIndex = 0;
-    let lastTimestamp = 0;
-    let accumulator = 0;
-    let rafId = 0;
+    let timerId = 0;
+    let isVisible = true;
 
     const drawFrame = () => {
       const current = loaded[spriteIndex];
       const frame = current.config.frames[frameIndex];
 
-      // Giữ tỉ lệ gốc & tự động thu nhỏ nếu khung aura quá lớn so với canvas
       const fitScale = Math.min(
         current.config.scale,
         CANVAS_WIDTH / frame.w,
@@ -64,7 +60,6 @@ export function initSpriteCanvas(canvas: HTMLCanvasElement | null): void {
 
       const drawW = Math.round(frame.w * fitScale);
       const drawH = Math.round(frame.h * fitScale);
-      // Căn giữa theo chiều ngang và bám đáy (chân nhân vật đứng cố định trên mặt đất)
       const destX = Math.round((CANVAS_WIDTH - drawW) / 2);
       const destY = CANVAS_HEIGHT - drawH;
 
@@ -83,39 +78,57 @@ export function initSpriteCanvas(canvas: HTMLCanvasElement | null): void {
       );
     };
 
-    drawFrame();
-    if (prefersReducedMotion) return;
-
-    const loop = (timestamp: number) => {
-      if (document.hidden) {
-        lastTimestamp = 0;
-        rafId = window.requestAnimationFrame(loop);
-        return;
+    const stopLoop = () => {
+      if (timerId) {
+        window.clearTimeout(timerId);
+        timerId = 0;
       }
+    };
 
-      if (lastTimestamp === 0) lastTimestamp = timestamp;
-      const delta = Math.min(timestamp - lastTimestamp, 250);
-      lastTimestamp = timestamp;
-      accumulator += delta;
-
+    const scheduleNext = () => {
+      if (prefersReducedMotion || document.hidden || !isVisible || timerId) return;
       const stepMs = loaded[spriteIndex].config.frameDurationMs;
-      if (accumulator >= stepMs) {
-        accumulator %= stepMs;
+      timerId = window.setTimeout(() => {
+        timerId = 0;
+        if (document.hidden || !isVisible) return;
         frameIndex++;
         if (frameIndex >= loaded[spriteIndex].config.frames.length) {
           frameIndex = 0;
           spriteIndex = (spriteIndex + 1) % loaded.length;
         }
         drawFrame();
-      }
-
-      rafId = window.requestAnimationFrame(loop);
+        scheduleNext();
+      }, stepMs);
     };
 
-    rafId = window.requestAnimationFrame(loop);
+    drawFrame();
+    if (prefersReducedMotion) return;
 
-    window.addEventListener('beforeunload', () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+    if (typeof IntersectionObserver !== 'undefined') {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0]?.isIntersecting ?? true;
+          if (isVisible && !document.hidden) {
+            scheduleNext();
+          } else {
+            stopLoop();
+          }
+        },
+        { threshold: 0.05 }
+      );
+      obs.observe(canvas);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (isVisible) {
+        scheduleNext();
+      }
     });
+
+    scheduleNext();
+
+    window.addEventListener('beforeunload', stopLoop);
   });
 }

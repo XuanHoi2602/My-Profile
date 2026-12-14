@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playlist Admin • Shanksystem Profile</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+  <div class="admin-bg-glow" aria-hidden="true"></div>
+
+  <header class="admin-topbar">
+    <div class="admin-brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">SHANKSYSTEM</span>
+      <span class="brand-badge">PLAYLIST ADMIN</span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="server-pill" id="server-status-pill" title="Trạng thái kết nối lưu file dự án">
+        <span class="pill-dot" id="server-status-dot"></span>
+        <span id="server-status-text">Đang kiểm tra kết nối...</span>
+      </div>
+
+      <a href="./" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        <span>Mở trang Profile</span>
+      </a>
+
+      <button type="button" id="save-btn" class="btn btn-primary">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <span>Lưu &amp; Áp dụng</span>
+        <span class="unsaved-dot" id="unsaved-dot" hidden></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <!-- Mode Selector -->
+    <section class="admin-section">
+      <div class="section-head">
+        <div>
+          <span class="kicker">NGUỒN PHÁT NHẠC</span>
+          <h1>Chọn chế độ Playlist cho trang Profile</h1>
+        </div>
+        <span class="last-saved" id="last-saved-label">Chưa lưu thay đổi</span>
+      </div>
+
+      <div class="mode-grid" role="radiogroup" aria-label="Chế độ nguồn nhạc">
+        <button
+          type="button"
+          class="mode-card"
+          id="mode-yt-playlist-btn"
+          data-mode="youtube-playlist"
+          role="radio"
+          aria-checked="false"
+        >
+          <div class="mode-icon mode-icon-yt">
+            <i class="fa-brands fa-youtube"></i>
+          </div>
+          <div class="mode-body">
+            <div class="mode-title-row">
+              <strong>Theo Playlist YouTube</strong>
+              <span class="mode-tag">Tự đồng bộ</span>
+            </div>
+            <p>
+              Dán link Playlist YouTube bạn hay nghe — trang Profile sẽ phát trực tiếp toàn bộ danh sách đó từ YouTube.
+            </p>
+          </div>
+          <span class="mode-check" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+        </button>
+
+        <button
+          type="button"
+          class="mode-card"
+          id="mode-custom-btn"
+          data-mode="custom"
+          role="radio"
+          aria-checked="true"
+        >
+          <div class="mode-icon mode-icon-custom">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div class="mode-body">
+            <div class="mode-title-row">
+              <strong>Danh sách tự chọn</strong>
+              <span class="mode-tag">Linh hoạt</span>
+            </div>
+            <p>
+              Tự gắn từng link bài YouTube, nhập nhiều link cùng lúc hoặc kết hợp link nhạc ngoài (.mp3, .m4a, .ogg).
+            </p>
+          </div>
+          <span class="mode-check" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+        </button>
+      </div>
+    </section>
+
+    <div class="admin-columns">
+      <!-- Main Editor Column -->
+      <div class="admin-main-col">
+        <!-- MODE 1: YOUTUBE PLAYLIST -->
+        <section class="glass-panel" id="panel-youtube-playlist" hidden>
+          <div class="panel-header">
+            <h2><i class="fa-brands fa-youtube yt-color"></i> Gắn link Playlist YouTube</h2>
+            <span class="badge-mono" id="yt-playlist-id-badge">CHƯA CÓ ID</span>
+          </div>
+
+          <div class="form-group">
+            <label for="yt-playlist-url-input">Đường dẫn Playlist YouTube (hoặc Playlist ID)</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="yt-playlist-url-input"
+                class="text-input"
+                placeholder="https://www.youtube.com/playlist?list=PL... hoặc https://music.youtube.com/playlist?list=..."
+                autocomplete="off"
+              >
+              <button type="button" id="fetch-yt-playlist-btn" class="btn btn-accent">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Tải danh sách</span>
+              </button>
+            </div>
+            <p class="field-hint">
+              <i class="fa-solid fa-circle-info"></i>
+              Playlist cần để chế độ <strong>Công khai (Public)</strong> hoặc <strong>Không công khai (Unlisted)</strong>.
+              Sau khi lưu, mọi bài bạn thêm vào playlist đó trên YouTube đều tự chạy trên trang Profile.
+            </p>
+          </div>
+
+          <div class="playlist-preview-header">
+            <span id="yt-preview-summary">Xem trước các bài trong Playlist</span>
+            <button type="button" id="copy-to-custom-btn" class="btn btn-sm btn-ghost" hidden>
+              <i class="fa-solid fa-copy"></i>
+              <span>Chép sang Danh sách tự chọn</span>
+            </button>
+          </div>
+
+          <div class="track-list-wrap" id="yt-preview-list">
+            <div class="empty-state">
+              <i class="fa-brands fa-youtube"></i>
+              <p>Dán link Playlist YouTube vào ô trên rồi bấm <strong>Tải danh sách</strong> để kiểm tra và lưu.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- MODE 2: CUSTOM TRACK LIST -->
+        <section class="glass-panel" id="panel-custom">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-music accent-color"></i> Quản lý danh sách bài hát</h2>
+            <span class="badge-mono" id="custom-track-count">0 BÀI</span>
+          </div>
+
+          <form id="add-track-form" class="add-track-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="add-url-input">Link bài YouTube, Playlist YouTube hoặc link MP3 ngoài</label>
+                <input
+                  type="text"
+                  id="add-url-input"
+                  class="text-input"
+                  placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/... hoặc link .mp3"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+              <div class="form-group">
+                <label for="add-title-input">Tên hiển thị (để trống để tự lấy từ YouTube)</label>
+                <input
+                  type="text"
+                  id="add-title-input"
+                  class="text-input"
+                  placeholder="Tự động lấy tên bài..."
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+
+            <div class="form-actions-row">
+              <button type="submit" id="add-track-btn" class="btn btn-accent">
+                <i class="fa-solid fa-plus"></i>
+                <span>Thêm vào danh sách</span>
+              </button>
+
+              <button type="button" id="toggle-bulk-btn" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Thêm nhiều link cùng lúc</span>
+              </button>
+
+              <button type="button" id="clear-tracks-btn" class="btn btn-danger-ghost btn-sm">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>Xóa hết</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="bulk-box" id="bulk-box" hidden>
+            <label for="bulk-urls-input">Dán nhiều link (mỗi dòng 1 link YouTube hoặc link nhạc ngoài):</label>
+            <textarea
+              id="bulk-urls-input"
+              class="text-input bulk-textarea"
+              rows="4"
+              placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://example.com/music.mp3"
+            ></textarea>
+            <div class="bulk-actions">
+              <button type="button" id="import-bulk-btn" class="btn btn-accent btn-sm">
+                <i class="fa-solid fa-file-import"></i>
+                <span>Nhập tất cả link</span>
+              </button>
+              <button type="button" id="close-bulk-btn" class="btn btn-ghost btn-sm">Đóng</button>
+            </div>
+          </div>
+
+          <div class="track-list-wrap" id="custom-track-list"></div>
+        </section>
+      </div>
+
+      <!-- Settings Sidebar -->
+      <aside class="admin-side-col">
+        <section class="glass-panel">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-gear accent-color"></i> Cài đặt phát nhạc</h2>
+          </div>
+
+          <div class="form-group">
+            <label for="playlist-name-input">Tên Playlist hiển thị trên Profile</label>
+            <input
+              type="text"
+              id="playlist-name-input"
+              class="text-input"
+              placeholder="VD: Shanksystem YouTube Mix"
+              maxlength="60"
+            >
+          </div>
+
+          <label class="toggle-row" for="shuffle-toggle">
+            <div class="toggle-text">
+              <strong>Phát ngẫu nhiên (Shuffle)</strong>
+              <span>Xáo trộn thứ tự bài khi tự động chuyển bài</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="shuffle-toggle">
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <div class="divider"></div>
+
+          <div class="summary-card">
+            <div class="summary-row">
+              <span>Chế độ đang chọn</span>
+              <strong id="summary-mode">Danh sách tự chọn</strong>
+            </div>
+            <div class="summary-row">
+              <span>Tổng số bài</span>
+              <strong id="summary-count">0</strong>
+            </div>
+            <div class="summary-row">
+              <span>Hiển thị sóng nhạc</span>
+              <strong>Audio Spectrum (mô phỏng YT)</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-database accent-color"></i> Sao lưu &amp; Cấu hình</h2>
+          </div>
+          <p class="side-desc">
+            Khi chạy local, nút <strong>Lưu &amp; Áp dụng</strong> sẽ ghi thẳng vào file
+            <code>public/playlist-config.json</code> để khi build/deploy mọi người đều nghe đúng danh sách của bạn.
+          </p>
+
+          <div class="side-btn-stack">
+            <button type="button" id="export-json-btn" class="btn btn-ghost btn-full">
+              <i class="fa-solid fa-download"></i>
+              <span>Xuất file playlist-config.json</span>
+            </button>
+
+            <label class="btn btn-ghost btn-full file-btn-label">
+              <i class="fa-solid fa-upload"></i>
+              <span>Nhập file JSON cấu hình</span>
+              <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+            </label>
+
+            <button type="button" id="reset-default-btn" class="btn btn-danger-ghost btn-full">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>Khôi phục danh sách mặc định</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/src/admin.ts"></script>
+</body>
+
+</html>
